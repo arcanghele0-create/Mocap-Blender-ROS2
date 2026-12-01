@@ -1,0 +1,34 @@
+
+# Copias de seguridad de Blender
+*.blend1
+*.blend2
+*.blend3
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos temporales
+*.tmp
+*.log
+
+# Configuraciones locales
+.vscode/
+.idea/
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Datos generados durante la captura en vivo
+ros2_joint_states_sample.json
+
+# Credenciales
+.env
+.env.*

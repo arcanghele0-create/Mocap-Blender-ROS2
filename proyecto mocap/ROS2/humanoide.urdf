@@ -1,0 +1,352 @@
+<?xml version="1.0"?>
+<robot name="humanoide_mocap">
+
+    <link name="base_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.22 0.32 0.18"/>
+            </geometry>
+            <material name="base_link_color">
+                <color rgba="0.35 0.08 0.65 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <link name="torso">
+        <visual>
+            <origin xyz="0 0 0.225" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.23 0.38 0.45"/>
+            </geometry>
+            <material name="torso_color">
+                <color rgba="0.08 0.08 0.12 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="torso_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="torso"/>
+        <origin xyz="0 0 0.09" rpy="0 0 0"/>
+    
+</joint>
+
+    <link name="head">
+        <visual>
+            <origin xyz="0 0 0.14" rpy="0 0 0"/>
+            <geometry>
+                <sphere radius="0.12"/>
+            </geometry>
+            <material name="head_color">
+                <color rgba="0.65 0.65 0.70 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="head_joint" type="fixed">
+        <parent link="torso"/>
+        <child link="head"/>
+        <origin xyz="0 0 0.45" rpy="0 0 0"/>
+    
+</joint>
+
+    <link name="left_upper_arm">
+        <visual>
+            <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.055" length="0.30"/>
+            </geometry>
+            <material name="left_upper_arm_color">
+                <color rgba="0.35 0.08 0.65 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_shoulder_joint" type="revolute">
+        <parent link="torso"/>
+        <child link="left_upper_arm"/>
+        <origin xyz="0 0.25 0.40" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="3.141592653589793"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="left_forearm">
+        <visual>
+            <origin xyz="0 0 -0.135" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.045" length="0.27"/>
+            </geometry>
+            <material name="left_forearm_color">
+                <color rgba="0.65 0.65 0.70 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_elbow_joint" type="revolute">
+        <parent link="left_upper_arm"/>
+        <child link="left_forearm"/>
+        <origin xyz="0 0 -0.30" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="2.6179938779914944"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="left_hand">
+        <visual>
+            <origin xyz="0 0 -0.06" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.08 0.09 0.12"/>
+            </geometry>
+            <material name="left_hand_color">
+                <color rgba="0.08 0.08 0.12 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_hand_joint" type="fixed">
+        <parent link="left_forearm"/>
+        <child link="left_hand"/>
+        <origin xyz="0 0 -0.27" rpy="0 0 0"/>
+    
+</joint>
+
+    <link name="left_thigh">
+        <visual>
+            <origin xyz="0 0 -0.20" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.075" length="0.40"/>
+            </geometry>
+            <material name="left_thigh_color">
+                <color rgba="0.35 0.08 0.65 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_hip_joint" type="revolute">
+        <parent link="base_link"/>
+        <child link="left_thigh"/>
+        <origin xyz="0 0.1 -0.09" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="2.0943951023931953"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="left_shin">
+        <visual>
+            <origin xyz="0 0 -0.20" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.055" length="0.40"/>
+            </geometry>
+            <material name="left_shin_color">
+                <color rgba="0.65 0.65 0.70 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_knee_joint" type="revolute">
+        <parent link="left_thigh"/>
+        <child link="left_shin"/>
+        <origin xyz="0 0 -0.40" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 1 0"/>
+        <limit lower="0"
+               upper="2.356194490192345"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="left_foot">
+        <visual>
+            <origin xyz="0.05 0 -0.045" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.22 0.12 0.09"/>
+            </geometry>
+            <material name="left_foot_color">
+                <color rgba="0.85 0.65 0.15 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="left_foot_joint" type="fixed">
+        <parent link="left_shin"/>
+        <child link="left_foot"/>
+        <origin xyz="0 0 -0.40" rpy="0 0 0"/>
+    
+</joint>
+
+    <link name="right_upper_arm">
+        <visual>
+            <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.055" length="0.30"/>
+            </geometry>
+            <material name="right_upper_arm_color">
+                <color rgba="0.35 0.08 0.65 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_shoulder_joint" type="revolute">
+        <parent link="torso"/>
+        <child link="right_upper_arm"/>
+        <origin xyz="0 -0.25 0.40" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="3.141592653589793"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="right_forearm">
+        <visual>
+            <origin xyz="0 0 -0.135" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.045" length="0.27"/>
+            </geometry>
+            <material name="right_forearm_color">
+                <color rgba="0.65 0.65 0.70 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_elbow_joint" type="revolute">
+        <parent link="right_upper_arm"/>
+        <child link="right_forearm"/>
+        <origin xyz="0 0 -0.30" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="2.6179938779914944"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="right_hand">
+        <visual>
+            <origin xyz="0 0 -0.06" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.08 0.09 0.12"/>
+            </geometry>
+            <material name="right_hand_color">
+                <color rgba="0.08 0.08 0.12 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_hand_joint" type="fixed">
+        <parent link="right_forearm"/>
+        <child link="right_hand"/>
+        <origin xyz="0 0 -0.27" rpy="0 0 0"/>
+    
+</joint>
+
+    <link name="right_thigh">
+        <visual>
+            <origin xyz="0 0 -0.20" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.075" length="0.40"/>
+            </geometry>
+            <material name="right_thigh_color">
+                <color rgba="0.35 0.08 0.65 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_hip_joint" type="revolute">
+        <parent link="base_link"/>
+        <child link="right_thigh"/>
+        <origin xyz="0 -0.1 -0.09" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 -1 0"/>
+        <limit lower="0"
+               upper="2.0943951023931953"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="right_shin">
+        <visual>
+            <origin xyz="0 0 -0.20" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.055" length="0.40"/>
+            </geometry>
+            <material name="right_shin_color">
+                <color rgba="0.65 0.65 0.70 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_knee_joint" type="revolute">
+        <parent link="right_thigh"/>
+        <child link="right_shin"/>
+        <origin xyz="0 0 -0.40" rpy="0 0 0"/>
+    
+
+        <axis xyz="0 1 0"/>
+        <limit lower="0"
+               upper="2.356194490192345"
+               effort="100"
+               velocity="5"/>
+        
+</joint>
+
+    <link name="right_foot">
+        <visual>
+            <origin xyz="0.05 0 -0.045" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.22 0.12 0.09"/>
+            </geometry>
+            <material name="right_foot_color">
+                <color rgba="0.85 0.65 0.15 1"/>
+            </material>
+        </visual>
+    </link>
+    
+
+    <joint name="right_foot_joint" type="fixed">
+        <parent link="right_shin"/>
+        <child link="right_foot"/>
+        <origin xyz="0 0 -0.40" rpy="0 0 0"/>
+    
+</joint>
+</robot>
