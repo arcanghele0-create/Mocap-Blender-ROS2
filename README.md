@@ -1,284 +1,120 @@
+# Sistema de captura de movimiento y retargeting 3D
 
+**Escuela Militar de Ingeniería — Ingeniería en Sistemas**
 
-\# Sistema de Captura de Movimiento y Retargeting 3D
+Proyecto académico de captura corporal, animación de humanoides y visualización robótica mediante Blender y ROS 2 Jazzy.
 
+## Arquitectura
 
+```mermaid
+flowchart LR
+ A[Webcam] --> B[MediaPipe y One Euro]
+ B --> C[Cinemática]
+ C -->|UDP JSON| D[Blender]
+ C -->|JSON| E[Publicador A]
+ F[Video] --> G[Rokoko]
+ G -->|FBX| H[Retargeting Blender]
+ H -->|CSV| I[Publicador B]
+ E --> J[JointState]
+ I --> J
+ J --> K[Robot State Publisher]
+ K --> L[RViz2]
+```
 
-\## Escuela Militar de Ingeniería
+Los publicadores A y B se ejecutan alternativamente, no simultáneamente.
 
-\### Ingeniería en Sistemas
+## Requisitos
 
+- Windows, Python 3.11, Blender 5.2.2 y cámara web.
+- MediaPipe 0.10.21, OpenCV y NumPy.
+- Ubuntu 24.04 mediante WSL2, ROS 2 Jazzy, RViz2 y robot_state_publisher.
+- Rokoko Studio para generar nuevas animaciones del Camino B.
 
+Desde la raíz del repositorio, en PowerShell:
 
-\## Descripción
+```powershell
+py -3.11 -m pip install -r requirements.txt
+```
 
+En Ubuntu, con ROS 2 Jazzy previamente instalado:
 
+```bash
+sudo apt install ros-jazzy-rviz2 ros-jazzy-robot-state-publisher
+source /opt/ros/jazzy/setup.bash
+```
 
-Proyecto de captura de movimiento corporal y retargeting
+## Estructura y documentación
 
-de personajes humanoides tridimensionales, utilizando
+- [Camino A](proyecto%20mocap/Camino_A/): productor, consumidor, filtros, cinemática y pruebas.
+- [Especificación técnica](proyecto%20mocap/Camino_A/spec.md).
+- [Camino B](proyecto%20mocap/Camino_B/): FBX, retargeting, extracción y CSV.
+- [ROS2](proyecto%20mocap/ROS2/): URDF, publicadores y configuración RViz.
+- [Documentación](Documentacion/): informe y presentación.
+- [Fotografías](Fotografias/) y [capturas de pruebas](Fotografias/pruebas/).
+- [Videos demostrativos](Videos/).
+- [Historial técnico ilustrado de IA](historial_tecnico_ilustrado/prompt_history_ai.md).
 
-Blender, MediaPipe, Rokoko Studio y ROS 2 Jazzy.
+## Camino A: captura en tiempo real
 
+1. Abrir `robot_humanoide_armadura_casi_completa.blend` en Blender.
+2. Abrir `blender_consumer_modal.py` en el editor de texto de Blender y ejecutarlo con Alt+P.
+3. Desde la raíz del repositorio en PowerShell:
 
+```powershell
+cd "proyecto mocap\Camino_A"
+py -3.11 mocap_producer.py
+```
 
-El sistema implementa dos caminos de captura de movimiento
+El productor obtiene 33 landmarks 3D, aplica One Euro Filter y envía JSON a `127.0.0.1:5005`. El consumidor modal actualiza el rig sin bloquear la interfaz. La telemetría JSON se genera durante la ejecución y no se versiona como archivo dinámico.
 
-con visualización simultánea en Blender y RViz2.
+## Visualización ROS 2
 
+En tres terminales Ubuntu independientes, ejecutar desde la carpeta `proyecto mocap/ROS2`. En la instalación original corresponde a `/mnt/d/MODELOS/proyecto mocap/ROS2`; adaptar la ruta si se clona en otro lugar.
 
+Terminal 1:
 
-\## Camino A - Captura en tiempo real
+```bash
+source /opt/ros/jazzy/setup.bash
+rviz2 -d camino_a.rviz
+```
 
+Terminal 2:
 
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run robot_state_publisher robot_state_publisher humanoide.urdf
+```
 
-\- Captura corporal mediante cámara web.
+Terminal 3:
 
-\- Detección de 33 landmarks tridimensionales.
+```bash
+source /opt/ros/jazzy/setup.bash
+python3 publicador_camino_a.py
+```
 
-\- Filtrado mediante One Euro Filter.
+Configuración manual alternativa en RViz2: Fixed Frame `base_link`, RobotModel, Description Source `Topic`, Description Topic `/robot_description`, Durability `Transient Local`, Reliability `Reliable`.
 
-\- Comunicación UDP mediante JSON.
+## Camino B: captura pregrabada
 
-\- Cálculo de ángulos articulares.
+1. Abrir `proyecto mocap/Camino_B/robot_humanoide_retargeting.blend` y reproducir la animación almacenada.
+2. El FBX Mixamo y el CSV de ocho articulaciones se encuentran en Camino_B. El script `extract_joint_angles.py` permite extraer telemetría desde Blender.
+3. Detener el publicador A con Ctrl+C antes de iniciar B. Mantener RViz2 y robot_state_publisher activos.
+4. En la tercera terminal Ubuntu, desde ROS2:
 
-\- Cálculo de cuaterniones.
+```bash
+source /opt/ros/jazzy/setup.bash
+python3 publicador_camino_b.py
+```
 
-\- Aplicación de límites articulares.
+La sincronización entre la reproducción de Blender y RViz2 es manual.
 
-\- Retargeting en Blender mediante operador modal.
+## Diagnóstico
 
-\- Publicación de mensajes JointState en ROS 2.
+- Puerto ocupado: `netstat -ano -p udp | findstr :5005`. Cerrar el receptor anterior antes de iniciar otro.
+- Si se reinicia el productor, reiniciar también el consumidor para restablecer la secuencia de frames.
+- Comprobar ROS 2 con `ros2 topic echo /joint_states`.
+- Detener el productor con Esc y los publicadores ROS con Ctrl+C.
 
-\- Visualización simultánea en Blender y RViz2.
+## Resultados y limitaciones
 
-
-
-\## Camino B - Captura pregrabada
-
-
-
-\- Captura mediante Rokoko Studio.
-
-\- Exportación de animación FBX.
-
-\- Importación del esqueleto Mixamo.
-
-\- Retargeting al personaje personalizado.
-
-\- Extracción de ocho ángulos articulares.
-
-\- Generación de telemetría CSV.
-
-\- Validación de límites articulares.
-
-\- Reproducción de movimientos mediante ROS 2 y RViz2.
-
-
-
-\## Tecnologías utilizadas
-
-
-
-\- Python 3.11
-
-\- Blender 5.2.2
-
-\- MediaPipe
-
-\- OpenCV
-
-\- NumPy
-
-\- One Euro Filter
-
-\- Rokoko Studio
-
-\- ROS 2 Jazzy
-
-\- RViz2
-
-\- Ubuntu 24.04
-
-\- WSL2
-
-\- URDF
-
-\- UDP, JSON, FBX y CSV
-
-
-
-\## Estructura del proyecto
-
-
-
-&#x20;   MODELOS/
-
-&#x20;   |-- robot\_humanoide\_armadura\_casi\_completa.blend
-
-&#x20;   |-- proyecto mocap/
-
-&#x20;   |   |-- Camino\_A/
-
-&#x20;   |   |-- Camino\_B/
-
-&#x20;   |   |-- ROS2/
-
-&#x20;   |   |-- Evidencias/
-
-&#x20;   |   |-- Texturas/
-
-&#x20;   |-- requirements.txt
-
-&#x20;   |-- README.md
-
-&#x20;   |-- .gitignore
-
-
-
-\## Instalación de dependencias
-
-
-
-&#x20;   py -3.11 -m pip install -r requirements.txt
-
-
-
-\## Ejecución del Camino A
-
-
-
-Abrir el personaje original en Blender y ejecutar
-
-blender\_consumer\_modal.py desde el editor de scripts.
-
-
-
-En PowerShell:
-
-
-
-&#x20;   cd "proyecto mocap\\Camino\_A"
-
-&#x20;   py -3.11 mocap\_producer.py
-
-
-
-En Ubuntu, iniciar RViz2:
-
-
-
-&#x20;   source /opt/ros/jazzy/setup.bash
-
-&#x20;   rviz2
-
-
-
-En otra terminal de Ubuntu, desde la carpeta ROS2:
-
-
-
-&#x20;   source /opt/ros/jazzy/setup.bash
-
-&#x20;   ros2 run robot\_state\_publisher robot\_state\_publisher humanoide.urdf
-
-
-
-En una tercera terminal, desde la carpeta ROS2:
-
-
-
-&#x20;   source /opt/ros/jazzy/setup.bash
-
-&#x20;   python3 publicador\_camino\_a.py
-
-
-
-\## Ejecución del Camino B
-
-
-
-Abrir robot\_humanoide\_retargeting.blend y reproducir
-
-la animación almacenada.
-
-
-
-Detener el publicador del Camino A antes de ejecutar
-
-el publicador del Camino B.
-
-
-
-Desde la carpeta ROS2 en Ubuntu:
-
-
-
-&#x20;   source /opt/ros/jazzy/setup.bash
-
-&#x20;   python3 publicador\_camino\_b.py
-
-
-
-\## Configuración de RViz2
-
-
-
-\- Fixed Frame: base\_link
-
-\- Display: RobotModel
-
-\- Description Source: Topic
-
-\- Description Topic: /robot\_description
-
-\- Durability Policy: Transient Local
-
-\- Reliability Policy: Reliable
-
-
-
-\## Resultados
-
-
-
-Se logró implementar y comprobar el funcionamiento
-
-de ambos caminos de captura de movimiento, incluyendo
-
-su integración con Blender, ROS 2 y RViz2.
-
-
-
-\## Limitaciones
-
-
-
-\- El modelo URDF utiliza ocho articulaciones de un eje.
-
-\- La detección depende de la visibilidad corporal.
-
-\- La sincronización del Camino B es manual.
-
-\- El modelo no representa una simulación física completa.
-
-
-
-\## Estado del proyecto
-
-
-
-Implementación funcional de los caminos A y B.
-
-
-
-\## Finalidad
-
-
-
-Proyecto académico de captura de movimiento,
-
-retargeting tridimensional y robótica.
-
-
-
+Ambos caminos fueron probados con Blender y RViz2. La detección depende de la visibilidad corporal. El URDF representa ocho articulaciones de un eje, no todas las rotaciones tridimensionales del avatar. Los límites son referenciales; no constituyen certificación de seguridad. No se controló un robot físico ni se realizó simulación dinámica completa.
